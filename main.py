@@ -1,6 +1,5 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 from predictor import predict_gender, MODEL_FEATURES
 
 app = FastAPI(title="Gender Prediction API", version="1.0.0")
@@ -13,10 +12,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-class InputData(BaseModel):
-    features: dict
 
 
 @app.get("/")
@@ -36,9 +31,10 @@ def get_features():
 
 
 @app.post("/predict")
-def predict(data: InputData):
+async def predict(request: Request):
     try:
-        result = predict_gender(data.features)
+        body = await request.json()
+        result = predict_gender(body)
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
