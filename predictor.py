@@ -2,6 +2,9 @@ import pickle
 import pandas as pd
 import json
 import sys
+import warnings
+
+warnings.filterwarnings("ignore", category=UserWarning)
 
 # ---------------- LOAD MODEL ----------------
 MODEL_PATH = "xgb_gender_model.pkl"
