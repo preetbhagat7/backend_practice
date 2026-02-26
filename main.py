@@ -31,9 +31,8 @@ def get_features():
 
 
 @app.post("/predict")
-async def predict(request: Request):
+def predict(body: dict):
     try:
-        body = await request.json()
         result = predict_gender(body)
         return result
     except Exception as e:
