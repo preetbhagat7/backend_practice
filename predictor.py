@@ -1,5 +1,5 @@
 import pickle
-import pandas as pd
+import numpy as np
 import json
 import sys
 
@@ -11,26 +11,32 @@ with open(MODEL_PATH, "rb") as f:
 
 MODEL_FEATURES = list(model.feature_names_in_)
 
+
 # ---------------- CORE FUNCTION ----------------
 def predict_gender(features: dict) -> dict:
-    row = {col: features.get(col, 0) for col in MODEL_FEATURES}
-    X = pd.DataFrame([row])
+    """Ultra-lean prediction using numpy only — no pandas overhead."""
 
-    # Convert ALL columns to numeric safely
-    for col in X.columns:
-        X[col] = pd.to_numeric(X[col], errors="coerce")
+    # Build a 1D numpy array in the exact feature order
+    values = []
+    for col in MODEL_FEATURES:
+        val = features.get(col, 0)
+        try:
+            values.append(float(val))
+        except (ValueError, TypeError):
+            values.append(0.0)
 
-    X = X.fillna(0)
+    X = np.array([values], dtype=np.float32)
 
-    label = int(model.predict(X)[0])
-    prob = float(model.predict_proba(X)[0][1])
+    # Single call — predict_proba gives us both label and probability
+    proba = model.predict_proba(X)[0]
+    female_prob = float(proba[1])
+    label = 1 if female_prob >= 0.5 else 0
 
     return {
         "gender": "Female" if label == 1 else "Male",
         "label": label,
-        "female_probability": round(prob, 4)
+        "female_probability": round(female_prob, 4)
     }
-
 
 
 # ---------------- ENTRY POINT FOR JS ----------------
@@ -41,7 +47,7 @@ if __name__ == "__main__":
 
         result = predict_gender(features)
 
-        # 🔥 IMPORTANT: ONLY JSON OUTPUT
+        # IMPORTANT: ONLY JSON OUTPUT
         print(json.dumps(result))
 
     except Exception as e:
