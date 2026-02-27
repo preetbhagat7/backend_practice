@@ -4,14 +4,15 @@ from app.models.registry import registry
 
 def predict(model_name: str, features: dict) -> dict:
     """
-    Generic prediction function — works for any registered model.
+    Generic prediction function — works for ANY registered model.
+    Automatically detects classifier vs regressor.
 
     Args:
         model_name: Name of the model (must be loaded in registry)
         features:   Dict of feature_name -> value
 
     Returns:
-        Dict with probabilities, predicted_class, and confidence
+        Dict with prediction results (format depends on model type)
     """
     model = registry.get_model(model_name)
     model_features = registry.get_features(model_name)
@@ -27,13 +28,22 @@ def predict(model_name: str, features: dict) -> dict:
 
     X = np.array([values], dtype=np.float32)
 
-    # predict_proba gives us probabilities for each class
-    proba = model.predict_proba(X)[0]
-
-    return {
-        "probabilities": {
-            str(i): round(float(p), 4) for i, p in enumerate(proba)
-        },
-        "predicted_class": int(np.argmax(proba)),
-        "confidence": round(float(np.max(proba)), 4),
-    }
+    # Auto-detect: Classifier (has predict_proba) vs Regressor
+    if hasattr(model, 'predict_proba'):
+        # Classification model
+        proba = model.predict_proba(X)[0]
+        return {
+            "probabilities": {
+                str(i): round(float(p), 4) for i, p in enumerate(proba)
+            },
+            "predicted_class": int(np.argmax(proba)),
+            "confidence": round(float(np.max(proba)), 4),
+        }
+    else:
+        # Regression model
+        pred = model.predict(X)[0]
+        return {
+            "predicted_value": round(float(pred), 4),
+            "confidence": 1.0,
+            "probabilities": {},
+        }
