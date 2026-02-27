@@ -11,9 +11,6 @@ venv/
 .venv/
 env/
 
-# ML model files
-ml_models/*.pkl
-
 # Environment variables
 .env
 .env.*
