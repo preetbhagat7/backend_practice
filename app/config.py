@@ -8,5 +8,5 @@ MODEL_DIR = BASE_DIR / "ml_models"
 
 MODEL_CONFIG = {
     "gender": "xgb_gender_model.pkl",
-
+    "ltv": "ltv_xgb_model.pkl",
 }

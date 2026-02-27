@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import MODEL_CONFIG, MODEL_DIR
 from app.models.registry import registry
-from app.routes import health, gender
+from app.routes import health, gender, ltv
 
 # ─── Logging ────────────────────────────────────────────────
 logging.basicConfig(
@@ -49,3 +49,4 @@ app.add_middleware(
 # ─── Register Routes ────────────────────────────────────────
 app.include_router(health.router)
 app.include_router(gender.router)
+app.include_router(ltv.router)

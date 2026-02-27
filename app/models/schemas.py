@@ -23,3 +23,9 @@ class GenderResponse(BaseModel):
     gender: str
     label: int
     female_probability: float
+
+
+class LtvResponse(BaseModel):
+    predicted_ltv: float
+    confidence: float
+    probabilities: Dict[str, float]
