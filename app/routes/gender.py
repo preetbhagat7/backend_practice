@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Body
 from app.models.schemas import GenderResponse
 from app.services.predictor import predict
 
@@ -8,7 +8,7 @@ LABEL_MAP = {0: "Male", 1: "Female"}
 
 
 @router.post("/gender", response_model=GenderResponse)
-def predict_gender(body: dict):
+def predict_gender(body: dict = Body(...)):
     """
     Predict gender from input features.
 

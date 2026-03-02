@@ -4,18 +4,24 @@ from app.models.registry import registry
 
 def predict(model_name: str, features: dict) -> dict:
     """
-    Generic prediction function — works for ANY registered model.
-    Automatically detects classifier vs regressor.
+    Generic prediction function — works for both classification and regression models.
 
     Args:
         model_name: Name of the model (must be loaded in registry)
         features:   Dict of feature_name -> value
 
     Returns:
-        Dict with prediction results (format depends on model type)
+        For Classification: Dict with probabilities, predicted_class, and confidence
+        For Regression: Dict with prediction value
     """
+    import logging
+    logger = logging.getLogger(__name__)
+    
     model = registry.get_model(model_name)
     model_features = registry.get_features(model_name)
+    
+    logger.info(f"Model: {model_name}, Expected features: {model_features}")
+    logger.info(f"Received features: {list(features.keys())}")
 
     # Build numpy array in the exact feature order the model expects
     values = []
@@ -24,15 +30,18 @@ def predict(model_name: str, features: dict) -> dict:
         try:
             values.append(float(val))
         except (ValueError, TypeError):
+            logger.warning(f"Could not convert {col}={val} to float, using 0.0")
             values.append(0.0)
 
     X = np.array([values], dtype=np.float32)
+    logger.info(f"Input array shape: {X.shape}, values: {X}")
 
-    # Auto-detect: Classifier (has predict_proba) vs Regressor
+    # Check if model is classification or regression
     if hasattr(model, 'predict_proba'):
         # Classification model
         proba = model.predict_proba(X)[0]
         return {
+            "type": "classification",
             "probabilities": {
                 str(i): round(float(p), 4) for i, p in enumerate(proba)
             },
@@ -41,9 +50,8 @@ def predict(model_name: str, features: dict) -> dict:
         }
     else:
         # Regression model
-        pred = model.predict(X)[0]
+        prediction = model.predict(X)[0]
         return {
-            "predicted_value": round(float(pred), 4),
-            "confidence": 1.0,
-            "probabilities": {},
+            "type": "regression",
+            "prediction": round(float(prediction), 4),
         }
