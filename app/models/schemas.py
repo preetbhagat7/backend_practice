@@ -42,3 +42,7 @@ class LtvResponse(BaseModel):
     predicted_ltv: float
     confidence: float
     probabilities: Dict[str, float]
+
+class has_purchaseResponse(BaseModel):
+    has_purchase: bool
+    probability: float

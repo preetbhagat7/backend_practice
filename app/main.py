@@ -1,12 +1,12 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from  fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import MODEL_CONFIG, MODEL_DIR
 from app.models.registry import registry
-from app.routes import health, gender, ltv
+from app.routes import health, gender, ltv, has_purchase
 
 # ─── Logging ────────────────────────────────────────────────
 logging.basicConfig(
@@ -50,3 +50,4 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(gender.router)
 app.include_router(ltv.router)
+app.include_router(has_purchase.router)
