@@ -16,12 +16,12 @@ def predict(model_name: str, features: dict) -> dict:
     """
     import logging
     logger = logging.getLogger(__name__)
-    
+
     model = registry.get_model(model_name)
     model_features = registry.get_features(model_name)
-    
-    logger.info(f"Model: {model_name}, Expected features: {model_features}")
-    logger.info(f"Received features: {list(features.keys())}")
+
+    logger.info(f"Model: {model_name}, Num features expected: {len(model_features)}")
+    logger.info(f"Received {len(features)} features for prediction")
 
     # Build numpy array in the exact feature order the model expects
     values = []
@@ -34,7 +34,7 @@ def predict(model_name: str, features: dict) -> dict:
             values.append(0.0)
 
     X = np.array([values], dtype=np.float32)
-    logger.info(f"Input array shape: {X.shape}, values: {X}")
+    logger.info(f"Input array shape: {X.shape}")
 
     # Check if model is classification or regression
     if hasattr(model, 'predict_proba'):
