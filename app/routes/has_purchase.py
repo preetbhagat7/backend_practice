@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Body
-from app.models.schemas import Has_Purchase_Response
+from app.models.schema_has_purchase import Has_Purchase_Response, Has_Purchase_Request
 from app.services.predictor import predict
 
 router = APIRouter(prefix="/predict", tags=["predictions"])
@@ -8,7 +8,7 @@ LABEL_MAP = {0: "False", 1: "True"}
 
 
 @router.post("/has_purchase", response_model=Has_Purchase_Response)
-def predict_has_purchase(body: dict = Body(...)):
+def predict_has_purchase(request: Has_Purchase_Request):
     """
     Predict has_purchase from input features.
 
@@ -16,7 +16,7 @@ def predict_has_purchase(body: dict = Body(...)):
     Returns has_purchase label, numeric label, and probability of True.
     """
     try:
-        result = predict("has_purchase", body)
+        result = predict("has_purchase", request.dict())
         predicted = result["predicted_class"]
 
         return Has_Purchase_Response(

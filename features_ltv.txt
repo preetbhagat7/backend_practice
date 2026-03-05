@@ -1,0 +1,1 @@
+device_tier,device_recency,avg_intent,avg_person_score,sum_purchases,sum_order_items,sum_is_engaged,avg_session_duration_sec

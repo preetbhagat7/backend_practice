@@ -2,7 +2,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-MODEL_DIR = BASE_DIR / "ml_models"
+MODEL_DIR = BASE_DIR / "model_store"
 
 
 

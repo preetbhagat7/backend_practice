@@ -91,3 +91,4 @@ class ModelRegistry:
 
 # Singleton instance
 registry = ModelRegistry()
+

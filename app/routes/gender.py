@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Body
-from app.models.schemas import GenderResponse
+from app.models.schemas_gender import Gender_Request,Gender_Response
 from app.services.predictor import predict
 
 router = APIRouter(prefix="/predict", tags=["predictions"])
@@ -7,8 +7,8 @@ router = APIRouter(prefix="/predict", tags=["predictions"])
 LABEL_MAP = {0: "Male", 1: "Female"}
 
 
-@router.post("/gender", response_model=GenderResponse)
-def predict_gender(body: dict = Body(...)):
+@router.post("/gender", response_model=Gender_Response)
+def predict_gender(request: Gender_Request):
     """
     Predict gender from input features.
 
@@ -16,10 +16,10 @@ def predict_gender(body: dict = Body(...)):
     Returns gender label, numeric label, and female probability.
     """
     try:
-        result = predict("gender", body)
+        result = predict("gender", request.dict())
         predicted = result["predicted_class"]
 
-        return GenderResponse(
+        return Gender_Response(
             gender=LABEL_MAP[predicted],
             label=predicted,
             female_probability=result["probabilities"].get("1", 0.0),
