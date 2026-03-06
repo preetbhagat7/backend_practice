@@ -1,0 +1,1 @@
+device_tier,device_recency,person_score,os_version_enc,Gender_enc,channel_freq,location_city_freq,landing_page_handle_freq,network_provider_freq,os_name_freq,device_name_freq

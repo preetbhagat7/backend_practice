@@ -1,61 +1,94 @@
+import os
 import pickle
 import logging
 from typing import Any, Dict, List
 
 logger = logging.getLogger(__name__)
 
+MODEL_FOLDER = "model_store"
+
 
 class ModelRegistry:
     """
-    Centralized store for all loaded ML models.
-    Models are loaded once at startup and served from memory.
+    Centralized in-memory registry for all ML models.
     """
 
     def __init__(self):
         self._models: Dict[str, Any] = {}
-        self._features: Dict[str, List[str]] = {}
+        self._metadata: Dict[str, Dict[str, Any]] = {}
 
+    # ─────────────────────────────────────────────
+    # Auto Load All Models From Folder
+    # ─────────────────────────────────────────────
+    def load_all_models(self) -> None:
+        """Load all .pkl models from MODEL_FOLDER."""
+        if not os.path.exists(MODEL_FOLDER):
+            logger.warning(f"⚠ Model folder '{MODEL_FOLDER}' not found.")
+            return
+
+        for file in os.listdir(MODEL_FOLDER):
+            if file.endswith(".pkl"):
+                model_name = file.replace(".pkl", "")
+                file_path = os.path.join(MODEL_FOLDER, file)
+                self.load_model(model_name, file_path)
+
+    # ─────────────────────────────────────────────
+    # Load Single Model
+    # ─────────────────────────────────────────────
     def load_model(self, name: str, file_path: str) -> None:
-        """Load a .pkl model file into the registry."""
         try:
             with open(file_path, "rb") as f:
                 model = pickle.load(f)
 
             self._models[name] = model
-            self._features[name] = list(
-                getattr(model, "feature_names_in_", [])
+
+            features = list(getattr(model, "feature_names_in_", []))
+
+            model_type = self._detect_model_type(model)
+
+            self._metadata[name] = {
+                "features": features,
+                "type": model_type
+            }
+
+            size_kb = round(os.path.getsize(file_path) / 1024, 1)
+
+            logger.info(
+                f"✅ Loaded '{name}' ({model_type}, "
+                f"{len(features)} features, {size_kb} KB)"
             )
 
-            size_kb = round(
-                __import__("os").path.getsize(file_path) / 1024, 1
-            )
-            logger.info(
-                f"✅ Model '{name}' loaded ({size_kb} KB, "
-                f"{len(self._features[name])} features)"
-            )
         except Exception as e:
-            logger.error(f"❌ Failed to load model '{name}' from {file_path}: {e}")
+            logger.error(f"❌ Failed loading '{name}': {e}")
             raise
 
+    # ─────────────────────────────────────────────
+    # Detect Model Type
+    # ─────────────────────────────────────────────
+    def _detect_model_type(self, model: Any) -> str:
+        if hasattr(model, "predict_proba"):
+            return "classifier"
+        return "regressor"
+
+    # ─────────────────────────────────────────────
+    # Getters
+    # ─────────────────────────────────────────────
     def get_model(self, name: str) -> Any:
-        """Get a loaded model by name."""
         if name not in self._models:
-            raise KeyError(f"Model '{name}' not found in registry")
+            raise KeyError(f"Model '{name}' not found")
         return self._models[name]
 
     def get_features(self, name: str) -> List[str]:
-        """Get the expected feature names for a model."""
-        return self._features.get(name, [])
+        return self._metadata.get(name, {}).get("features", [])
 
-    def is_ready(self) -> bool:
-        """True if at least one model is loaded."""
-        return len(self._models) > 0
+    def get_metadata(self, name: str) -> Dict[str, Any]:
+        return self._metadata.get(name, {})
 
     @property
     def loaded_models(self) -> List[str]:
-        """List of all model names currently in memory."""
         return list(self._models.keys())
 
 
-# Singleton — import this everywhere
+# Singleton instance
 registry = ModelRegistry()
+

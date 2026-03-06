@@ -1,28 +1,29 @@
 from fastapi import APIRouter, HTTPException, Body
-from app.models.schemas import has_purchaseResponse
+from app.models.schema_has_purchase import Has_Purchase_Response, Has_Purchase_Request
 from app.services.predictor import predict
 
 router = APIRouter(prefix="/predict", tags=["predictions"])
 
-LABEL_MAP = {0: "NO", 1: "Yes"}
+LABEL_MAP = {0: "False", 1: "True"}
 
 
-@router.post("/has_purchase", response_model=has_purchaseResponse)
-def predict_has_purchase(body: dict = Body(...)):
+@router.post("/has_purchase", response_model=Has_Purchase_Response)
+def predict_has_purchase(request: Has_Purchase_Request):
     """
-    Predict Has_purchase from input features.
+    Predict has_purchase from input features.
+
     Accepts a flat JSON object with feature key-value pairs.
-    Returns has_purchase label and probability.
+    Returns has_purchase label, numeric label, and probability of True.
     """
     try:
-        result = predict("has_purchase", body)
+        result = predict("has_purchase", request.dict())
         predicted = result["predicted_class"]
 
-        return has_purchaseResponse(
+        return Has_Purchase_Response(
             has_purchase=LABEL_MAP[predicted],
-            probability=result["probabilities"].get(str(predicted), 0.0)
+            label=predicted,
+            predict_has_purchase_probability=result["probabilities"].get("1", 0.0),
         )
-
     except KeyError as e:
         raise HTTPException(status_code=500, detail=f"Model error: {e}")
     except Exception as e:
