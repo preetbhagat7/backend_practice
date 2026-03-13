@@ -14,7 +14,7 @@ def root():
 def health():
     """Detailed health check — reports which models are loaded."""
     return {
-        "status": "healthy" if registry.is_ready() else "unhealthy",
+        "status": "healthy" if registry.loaded_models else "unhealthy",
         "models_loaded": registry.loaded_models,
         "total_models": len(registry.loaded_models),
     }

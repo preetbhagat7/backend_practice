@@ -26,7 +26,6 @@ def predict_ltv(request: Ltv_Request):
             # Fallback for classification if needed
             return Ltv_Response(
                 ltv=float(result["predicted_class"]),
-                label=0,  # Placeholder — adjust as needed
                 predict_ltv_probability=1.0,
             )
     except KeyError as e:

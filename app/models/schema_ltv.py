@@ -18,6 +18,4 @@ class Ltv_Request(BaseModel):
 # ─── Response Schemas ───────────────────────────────────────
 class Ltv_Response(BaseModel):
     ltv: float
-    label: int
-    predict_ltv_probability: float 
     
