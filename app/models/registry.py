@@ -16,6 +16,8 @@ class ModelRegistry:
     def __init__(self):
         self._models: Dict[str, Any] = {}
         self._metadata: Dict[str, Dict[str, Any]] = {}
+        def is_ready(self):
+            return bool(self.loaded_models)
 
     # ─────────────────────────────────────────────
     # Auto Load All Models From Folder
