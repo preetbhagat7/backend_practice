@@ -8,3 +8,4 @@ xgboost
 gunicorn
 lightgbm
 torch
+pandas
