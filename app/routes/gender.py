@@ -4,7 +4,7 @@ from app.services.predictor import predict
 
 router = APIRouter(prefix="/predict", tags=["predictions"])
 
-LABEL_MAP = {0: "Male", 1: "Female"}
+LABEL_MAP = {1: "Male", 0: "Female"}
 
 
 @router.post("/gender", response_model=Gender_Response)

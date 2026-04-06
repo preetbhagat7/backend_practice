@@ -29,8 +29,8 @@ def predict(model_name: str, features: dict) -> dict:
 
     LABEL_MAPS = {
         "gender": {
-            0: "Male",
-            1: "Female"
+            1: "Male",
+            0: "Female"
         },
         "has_purchase": {
             0: "No Purchase",

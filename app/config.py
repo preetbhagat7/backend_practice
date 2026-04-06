@@ -7,7 +7,7 @@ MODEL_DIR = BASE_DIR / "model_store"
 
 
 MODEL_CONFIG = {
-    "gender": "xgb_gender_model.pkl",
+    "gender": "lgb_gender_model.pkl",
     "ltv": "ltv_xgb_model.pkl",
     "has_purchase": "has_purchase.pkl",
 }
